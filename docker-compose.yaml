@@ -7,15 +7,19 @@
 
 services:
   postgres:
-    image: postgres:16-alpine
+    image: postgres:19-alpine
     environment:
       POSTGRES_USER: onchain
       POSTGRES_PASSWORD: onchain
       POSTGRES_DB: onchain_monitor
     ports:
       - "5432:5432"
+    # PostgreSQL 18+ stores data in /var/lib/postgresql/<major>/docker and
+    # declares /var/lib/postgresql as its volume, so mount there.
+    # PG16 data is incompatible; recreate the dev volume or migrate with
+    # pg_upgrade / dump+restore before starting PG19.
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U onchain"]
       interval: 5s
@@ -23,7 +27,7 @@ services:
       retries: 5
 
   redis:
-    image: redis:7-alpine
+    image: redis:8-alpine
     ports:
       - "6379:6379"
     healthcheck:
